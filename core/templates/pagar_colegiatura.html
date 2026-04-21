@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Pasarela de Pago - LionSchool</title>
+    <style>
+        body { font-family: 'Segoe UI', sans-serif; margin: 40px; background-color: #e8eff1; }
+        .container { background: white; padding: 30px; border-radius: 12px; box-shadow: 0 4px 6px rgba(0,0,0,0.1); max-width: 500px; margin: auto; }
+        h1 { color: #1a73e8; text-align: center; }
+        .resumen { background-color: #f1f3f4; padding: 15px; border-radius: 8px; margin-bottom: 20px; border: 1px solid #dcdcdc; }
+        .monto { font-size: 22px; color: #2d7d32; font-weight: bold; }
+        label { font-weight: bold; color: #3c4043; display: block; margin-top: 10px; }
+        input { width: 100%; padding: 12px; margin: 8px 0; border: 1px solid #ccc; border-radius: 6px; box-sizing: border-box; }
+        .btn-pagar { background-color: #2d7d32; color: white; width: 100%; padding: 15px; border: none; border-radius: 8px; font-weight: bold; cursor: pointer; font-size: 16px; transition: 0.3s; margin-top: 15px; display: flex; align-items: center; justify-content: center; gap: 10px; }
+        .btn-pagar:hover { background-color: #1e5e22; }
+        .cancelar { display: block; text-align: center; margin-top: 15px; color: #5f6368; text-decoration: none; font-size: 14px; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Confirmar Pago</h1>
+        
+        <div class="resumen">
+            <p><strong>Materia:</strong> {{ nombre_materia }}</p>
+            <p><strong>Alumno:</strong> {{ nombre_alumno }}</p>
+            <p><strong>Total a pagar:</strong> <span class="monto">${{ total_pagar }}</span></p>
+        </div>
+
+        <form method="POST">
+            {% csrf_token %}
+            <label>Número de Tarjeta</label>
+            <input type="text" placeholder="XXXX XXXX XXXX XXXX" required maxlength="16" name="numero_tarjeta">
+            
+            <div style="display: flex; gap: 10px; margin-top: 10px;">
+                <div style="flex: 2;">
+                    <label>Expiración</label>
+                    <input type="text" name="exp" placeholder="MM/AA" required maxlength="5">
+                </div>
+                <div style="flex: 1;">
+                    <label>CVV</label>
+                    <input type="password" name="cvv" placeholder="***" required maxlength="3">
+                </div>
+            </div>
+
+            <button type="submit" class="btn-pagar">
+                <span>💳</span> Pagar con Tarjeta
+            </button>
+            
+            <a href="{% url 'registro_alumno' %}" class="cancelar">Cancelar y volver</a>
+        </form>
+    </div>
+</body>
+</html>

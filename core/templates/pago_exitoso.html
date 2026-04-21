@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Pago Exitoso</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <style>
+        body { font-family: 'Segoe UI', sans-serif; text-align: center; padding: 50px; background: #f4f7f6; }
+        .box { background: white; padding: 40px; border-radius: 15px; box-shadow: 0 4px 20px rgba(0,0,0,0.1); display: inline-block; }
+        .btn { background: #1a73e8; color: white; padding: 12px 25px; text-decoration: none; border-radius: 8px; display: inline-block; margin-top: 20px; border:none; cursor:pointer; font-weight: bold; }
+    </style>
+</head>
+<body>
+    <div class="box">
+        <h1 style="color: #4CAF50;">✅ ¡Pago Realizado con Éxito!</h1>
+        <p>Se ha activado el curso: <strong>{{ datos.0 }}</strong></p>
+        <button onclick="generarPDF()" class="btn">📄 Descargar Ticket PDF</button>
+        <br><br>
+        <a href="{% url 'panel_estudiante' %}" style="color: #666; text-decoration: none;">Volver al Panel</a>
+    </div>
+
+    <script>
+        async function generarPDF() {
+            const { jsPDF } = window.jspdf;
+            const doc = new jsPDF();
+
+            // Configuración de estilo del PDF
+            doc.setFont("helvetica", "bold");
+            doc.setFontSize(22);
+            doc.text("COMPROBANTE DE PAGO", 105, 20, { align: "center" });
+            
+            doc.setFontSize(12);
+            doc.setFont("helvetica", "normal");
+            doc.text("----------------------------------------------------------", 105, 30, { align: "center" });
+
+            // Datos del ticket
+            doc.text(`Folio de Inscripción: #{{ datos.3 }}`, 20, 50);
+            doc.text(`Estudiante: {{ datos.2 }}`, 20, 60);
+            doc.text(`Materia: {{ datos.0 }}`, 20, 70);
+            doc.text(`Monto Pagado: $ {{ datos.1 }}`, 20, 80);
+            doc.text(`Fecha: ${new Date().toLocaleString()}`, 20, 90);
+            doc.text(`Estado: PAGO PROCESADO / CURSO ACTIVO`, 20, 100);
+
+            doc.text("----------------------------------------------------------", 105, 120, { align: "center" });
+            doc.setFont("helvetica", "italic");
+            doc.text("¡Gracias por tu inscripción, Ingeniero!", 105, 130, { align: "center" });
+
+            // Descarga el archivo como PDF
+            doc.save(`Ticket_Inscripcion_{{ datos.3 }}.pdf`);
+        }
+
+        // Disparar la descarga automática al cargar la página
+        window.onload = generarPDF;
+    </script>
+</body>
+</html>

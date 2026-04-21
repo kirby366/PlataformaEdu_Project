@@ -1,0 +1,193 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Panel Instructor - LionSchool</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        body { font-family: 'Segoe UI', sans-serif; background-color: #f0f2f5; padding-top: 100px; } 
+        
+        /* Barra de Navegación Superior Centrada */
+        .top-navbar {
+            background-color: #002d72;
+            color: white;
+            position: fixed;
+            top: 0; width: 100%;
+            height: 80px;
+            display: flex;
+            justify-content: center; 
+            align-items: center;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            z-index: 1000;
+        }
+        .top-nav-logo { display: flex; align-items: center; gap: 10px; position: absolute; left: 30px; }
+        
+        .top-nav-links { display: flex; gap: 30px; }
+        .top-nav-link { color: rgba(255,255,255,0.7); text-decoration: none; font-size: 1.1em; font-weight: 500; transition: 0.3s; padding: 10px 20px; border-radius: 8px; }
+        .top-nav-link:hover, .top-nav-link.active { color: white; background-color: rgba(255,255,255,0.1); }
+        .top-nav-link i { margin-right: 8px; }
+
+        /* Estilo para el botón de Logout dentro del formulario */
+        .btn-logout-top { 
+            background: #d9534f; 
+            color: white; 
+            border: none; 
+            padding: 10px 20px; 
+            border-radius: 6px; 
+            text-decoration: none; 
+            font-weight: bold;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+        .btn-logout-top:hover { background: #c9302c; }
+        .logout-form-container { position: absolute; right: 30px; }
+
+        /* Contenido Principal y Secciones */
+        .section-container { display: none; margin-top: 20px; }
+        .section-container.active { display: block; animation: fadeIn 0.5s; }
+        
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(-10px); } to { opacity: 1; transform: translateY(0); } }
+
+        /* Estilos del Perfil y Ajuste de Cédula */
+        .card-perfil { background: white; padding: 30px; border-radius: 12px; box-shadow: 0 4px 6px rgba(0,0,0,0.1); max-width: 800px; margin: auto; }
+        
+        .perfil-data {
+            text-align: center;
+            max-width: 600px;           
+            margin: 0 auto;             
+        }
+
+        .info-item p {
+            word-wrap: break-word;      /* Rompe el texto largo si es necesario */
+            overflow-wrap: break-word;
+            line-height: 1.6;
+            margin-bottom: 0.5rem;
+        }
+
+        /* Estilos del Acordeón */
+        .accordion-button { background-color: #f8fafd; color: #002d72; font-weight: bold; border-radius: 8px !important; }
+        .accordion-button:not(.collapsed) { background-color: #e8eff1; color: #1a73e8; }
+        .calif-form { display: flex; gap: 8px; align-items: center; justify-content: flex-end; }
+    </style>
+</head>
+<body>
+    <div class="top-navbar">
+        <div class="top-nav-logo">
+            <img src="{% static 'img/logo.png' %}" style="width: 50px;"> <h4 style="color:white; margin:0;">LionSchool</h4>
+        </div>
+        <div class="top-nav-links">
+            <a href="#" class="top-nav-link active" onclick="switchSection('perfil', this)">
+                <i class="fas fa-user-circle"></i> Perfil
+            </a>
+            <a href="#" class="top-nav-link" onclick="switchSection('materias', this)">
+                <i class="fas fa-chalkboard-teacher"></i> Materias
+            </a>
+        </div>
+        <div class="logout-form-container">
+            <form action="{% url 'logout' %}" method="post">
+                {% csrf_token %}
+                <button type="submit" class="btn-logout-top">
+                    <i class="fas fa-sign-out-alt"></i> Cerrar Sesión
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <div class="container mt-4">
+        <div id="section-perfil" class="section-container active">
+            <div class="card-perfil shadow-lg">
+                <div style="text-align: center; border-bottom: 2px solid #e8eff1; padding-bottom: 20px; margin-bottom: 20px;">
+                    <img src="https://via.placeholder.com/120" style="border-radius: 50%; border: 4px solid #1a73e8; margin-bottom: 15px;">
+                    <h1 style="color: #002d72;">¡Bienvenido, {{ user.first_name|default:user.username }}!</h1>
+                </div>
+
+                <div class="perfil-data">
+                    <div class="info-item mb-4">
+                        <p><strong><i class="fas fa-id-card me-2"></i>Cédula Profesional:</strong></p>
+                        <p style="color: #444; font-family: monospace; font-size: 0.95em; padding: 15px; background: #f8f9fa; border: 1px solid #eee; border-radius: 8px; display: inline-block; width: 100%;">
+                            {{ instructor.Cedula_Profesional }}
+                        </p>
+                    </div>
+                    
+                    <div class="info-item mb-3">
+                        <p><strong><i class="fas fa-user me-2"></i>Nombre de Usuario:</strong> {{ user.username }}</p>
+                    </div>
+                    
+                    <div class="info-item">
+                        <p><strong><i class="fas fa-check-circle me-2" style="color: green;"></i>Estado:</strong> <span class="badge bg-success">Activo</span></p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div id="section-materias" class="section-container">
+            <div class="card p-3 shadow-sm" style="border-radius: 12px; background: white;">
+                <h2 class="mb-4" style="color: #1a73e8;">Gestión de Calificaciones</h2>
+                <div class="accordion shadow-sm" id="accordionCursos">
+                    {% regroup datos_sql by 2 as lista_cursos %}
+                    
+                    {% for curso in lista_cursos %}
+                    <div class="accordion-item mb-2 border-0" style="border-radius: 8px;">
+                        <h2 class="accordion-header" id="heading{{ forloop.counter }}">
+                            <button class="accordion-button {% if not forloop.first %}collapsed{% endif %}" type="button" data-bs-toggle="collapse" data-bs-target="#collapse{{ forloop.counter }}">
+                                <span><i class="fas fa-graduation-cap me-2"></i></span>
+                                Curso: <strong>{{ curso.grouper }}</strong> &nbsp;
+                                <span class="badge bg-secondary ms-2" style="font-size: 0.8em; font-weight: normal;">
+                                    ({{ curso.list|length }} alumnos inscritos)
+                                </span>
+                            </button>
+                        </h2>
+                        <div id="collapse{{ forloop.counter }}" class="accordion-collapse collapse {% if forloop.first %}show{% endif %}" data-bs-parent="#accordionCursos">
+                            <div class="accordion-body p-0">
+                                <table class="table table-hover table-striped table-bordered m-0" style="font-size: 0.95em;">
+                                    <thead class="table-dark">
+                                        <tr>
+                                            <th style="width: 100px; text-align: center;">ID Alumno</th>
+                                            <th>Nombre Completo</th>
+                                            <th style="width: 300px; text-align: center;">Calificar</th>
+                                            <th style="width: 150px; text-align: center;">Acción</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        {% for fila in curso.list %}
+                                        <tr>
+                                            <td style="text-align: center;">{{ fila.0 }}</td>
+                                            <td>{{ fila.1 }}</td>
+                                            <td>
+                                                <form action="{% url 'guardar_calificacion' fila.3 %}" method="POST" class="calif-form" id="formCalif{{ fila.3 }}">
+                                                    {% csrf_token %}
+                                                    <input type="number" name="calificacion" step="0.1" max="10" min="0" placeholder="Nota" class="form-control form-control-sm" style="width:70px" required>
+                                                    <input type="text" name="comentario" class="form-control form-control-sm" placeholder="Comentario..." style="width: 180px;">
+                                                </form>
+                                            </td>
+                                            <td style="text-align: center;">
+                                                <button type="submit" form="formCalif{{ fila.3 }}" class="btn btn-success btn-sm px-3 shadow-sm">
+                                                    <i class="fas fa-check"></i> Enviar
+                                                </button>
+                                            </td>
+                                        </tr>
+                                        {% endfor %}
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        function switchSection(sectionName, element) {
+            document.querySelectorAll('.section-container').forEach(sec => sec.classList.remove('active'));
+            document.querySelectorAll('.top-nav-link').forEach(link => link.classList.remove('active'));
+            document.getElementById('section-' + sectionName).classList.add('active');
+            element.classList.add('active');
+        }
+    </script>
+</body>
+</html>

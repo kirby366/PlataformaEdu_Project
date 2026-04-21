@@ -1,0 +1,100 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Registro Nuevo Ingreso - LionSchool</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        body { font-family: 'Segoe UI', sans-serif; background: #e8eff1; display: flex; justify-content: center; align-items: center; min-height: 100vh; margin: 0; padding: 20px; }
+        .reg-card { background: white; padding: 40px; border-radius: 15px; width: 100%; max-width: 500px; box-shadow: 0 10px 25px rgba(0,0,0,0.1); }
+        .logo { text-align: center; margin-bottom: 20px; }
+        .form-group { margin-bottom: 15px; }
+        label { display: block; margin-bottom: 5px; font-weight: bold; color: #002d72; }
+        input, select { width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 8px; box-sizing: border-box; font-size: 0.95em; }
+        input:focus, select:focus { outline: none; border-color: #1a73e8; box-shadow: 0 0 0 2px rgba(26,115,232,0.1); }
+        .btn-reg { background: #1a73e8; color: white; border: none; width: 100%; padding: 12px; border-radius: 8px; cursor: pointer; font-size: 16px; margin-top: 20px; font-weight: bold; transition: 0.3s; }
+        .btn-reg:hover { background: #1557b0; }
+        .materia-check { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; padding: 5px; border-radius: 5px; transition: 0.2s; }
+        .materia-check:hover { background: #f0f7ff; }
+        .materia-check input { width: auto; }
+        .scroll-container { max-height: 150px; overflow-y: auto; border: 1px solid #eee; padding: 10px; border-radius: 8px; background: #fafafa; }
+        .error-msg { background: #f8d7da; color: #721c24; padding: 10px; border-radius: 5px; margin-bottom: 15px; font-size: 0.9em; text-align: center; border: 1px solid #f5c6cb; }
+    </style>
+</head>
+<body>
+    <div class="reg-card">
+        <div class="logo">
+            <img src="{% static 'img/logo.png' %}" style="width: 80px;" alt="Logo LionSchool">
+            <h2 style="color: #002d72; margin-top: 10px;">Únete a LionSchool</h2>
+            <p style="color: #666; font-size: 0.9em;">Portal de Registro - Ingeniería en Sistemas</p>
+        </div>
+
+        {% if error %}
+            <div class="error-msg"><i class="fas fa-exclamation-circle"></i> {{ error }}</div>
+        {% endif %}
+
+        <form method="POST">
+            {% csrf_token %}
+            
+            <div class="form-group">
+                <label><i class="fas fa-user me-2"></i> Nombre Completo</label>
+                <input type="text" name="nombre" required placeholder="Ej. Diego Martínez">
+            </div>
+
+            <div class="form-group">
+                <label><i class="fas fa-envelope me-2"></i> Correo Institucional</label>
+                <input type="email" name="correo" required placeholder="correo@universidad.edu">
+            </div>
+
+            <div class="form-group">
+                <label><i class="fas fa-lock me-2"></i> Contraseña</label>
+                <input type="password" name="password" required placeholder="Crea una contraseña segura">
+            </div>
+
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px;">
+                <div class="form-group">
+                    <label><i class="fas fa-phone me-2"></i> Teléfono</label>
+                    <input type="text" name="telefono" required placeholder="10 dígitos">
+                </div>
+                <div class="form-group">
+                    <label><i class="fas fa-map-marker-alt me-2"></i> Ciudad</label>
+                    <input type="text" name="direccion" required placeholder="Ej. CDMX">
+                </div>
+            </div>
+            
+            <div class="form-group">
+                <label><i class="fas fa-graduation-cap me-2"></i> Carrera de Sistemas</label>
+                <select name="carrera" required>
+                    <option value="" disabled selected>Selecciona tu especialidad</option>
+                    {% for carrera in carreras %}
+                        <option value="{{ carrera }}">{{ carrera }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label><i class="fas fa-book me-2"></i> Materias Iniciales</label>
+                <div class="scroll-container">
+                    {% for curso in cursos %}
+                    <div class="materia-check">
+                        <input type="checkbox" name="materias" value="{{ curso.0 }}" id="curso_{{ curso.0 }}">
+                        <label for="curso_{{ curso.0 }}" style="font-size: 0.95em; color: #444; font-weight: normal; cursor: pointer;">
+                            {{ curso.1 }}
+                        </label>
+                    </div>
+                    {% empty %}
+                    <p style="color: #999; font-size: 0.85em; text-align: center;">No hay cursos disponibles actualmente.</p>
+                    {% endfor %}
+                </div>
+            </div>
+
+            <button type="submit" class="btn-reg">Completar Inscripción</button>
+            
+            <div style="text-align: center; margin-top: 15px;">
+                <a href="{% url 'login' %}" style="color: #1a73e8; text-decoration: none; font-size: 0.9em;">¿Ya tienes cuenta? Inicia sesión</a>
+            </div>
+        </form>
+    </div>
+</body>
+</html>
